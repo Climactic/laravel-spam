@@ -2,24 +2,38 @@
 
 namespace Climactic\Spam;
 
+use Climactic\Spam\Console\UpdateDisposableDomainsCommand;
+use Climactic\Spam\DisposableDomains\Repository as DisposableDomainsRepository;
+use Climactic\Spam\Http\Middleware\BlockSpamEmails;
+use Climactic\Spam\StopForumSpam\Client as StopForumSpamClient;
+use Illuminate\Routing\Router;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
-use Climactic\Spam\Commands\SpamCommand;
 
 class SpamServiceProvider extends PackageServiceProvider
 {
     public function configurePackage(Package $package): void
     {
-        /*
-         * This class is a Package Service Provider
-         *
-         * More info: https://github.com/spatie/laravel-package-tools
-         */
         $package
             ->name('laravel-spam')
             ->hasConfigFile()
-            ->hasViews()
-            ->hasMigration('create_laravel_spam_table')
-            ->hasCommand(SpamCommand::class);
+            ->hasCommand(UpdateDisposableDomainsCommand::class);
+    }
+
+    public function packageRegistered(): void
+    {
+        $this->app->singleton(DisposableDomainsRepository::class);
+        $this->app->singleton(StopForumSpamClient::class);
+        $this->app->singleton(Spam::class);
+    }
+
+    public function packageBooted(): void
+    {
+        $this->publishes([
+            __DIR__.'/../resources/data/disposable-domains.json' => storage_path('app/laravel-spam/disposable-domains.json'),
+        ], 'laravel-spam-data');
+
+        $router = $this->app->make(Router::class);
+        $router->aliasMiddleware('spam.email', BlockSpamEmails::class);
     }
 }
