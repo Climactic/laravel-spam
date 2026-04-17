@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://banners.beyondco.de/Laravel%20Spam.png?theme=light&packageManager=composer+require&packageName=climactic%2Flaravel-spam&pattern=topography&style=style_1&description=Block+disposable+emails+and+spam+signups+in+your+Laravel+app&md=1&showWatermark=0&fontSize=100px&images=shield-check" alt="Laravel Spam" width="100%" />
+<img src="https://banners.beyondco.de/Laravel%20Spam.png?theme=light&packageManager=composer+require&packageName=climactic%2Flaravel-spam&pattern=zigZag&style=style_1&description=Block+disposable+emails+and+spam+signups+in+your+Laravel+app&md=1&showWatermark=0&fontSize=100px&images=hand" alt="Laravel Spam" width="100%" />
 
 # Laravel Spam
 
@@ -89,19 +89,21 @@ The config file lives at `config/spam.php`. Every option is documented inline:
 
 ```php
 return [
-    'default_field' => 'email',
-    'message' => 'This email address is not allowed. Please use a different one.',
+    'default_field' => env('SPAM_DEFAULT_FIELD', 'email'),
+    'message' => env('SPAM_MESSAGE', 'This email address is not allowed. Please use a different one.'),
 
+    // `blocked_tlds` / `blocked_domains` accept a comma-separated
+    // env override — see the .env snippet below.
     'blocked_tlds' => ['tk', 'ml', 'cf', 'ga', 'gq'],
     'blocked_domains' => [
         // 'example.com',
     ],
 
     'disposable' => [
-        'enabled' => true,
-        'storage_path' => storage_path('app/laravel-spam/disposable-domains.json'),
-        'source_url' => 'https://cdn.jsdelivr.net/gh/disposable/disposable-email-domains@master/domains.json',
-        'cache_ttl' => null, // null = forever
+        'enabled' => env('SPAM_DISPOSABLE_ENABLED', true),
+        'storage_path' => env('SPAM_DISPOSABLE_STORAGE_PATH', storage_path('app/laravel-spam/disposable-domains.json')),
+        'source_url' => env('SPAM_DISPOSABLE_SOURCE_URL', 'https://cdn.jsdelivr.net/gh/disposable/disposable-email-domains@master/domains.json'),
+        'cache_ttl' => env('SPAM_DISPOSABLE_CACHE_TTL'), // null = forever
     ],
 
     'stopforumspam' => [
